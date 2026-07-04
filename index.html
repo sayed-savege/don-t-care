@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ديوان الأسئلة والردود</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Markazi+Text:wght@500;700&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#16222c;
+    --paper:#f4eedd;
+    --gold:#c08a2e;
+    --gold-deep:#8f631c;
+    --stamp-red:#9c3b3b;
+    --text-dark:#241f16;
+    --text-light:#f4eedd;
+    --line:#3a4d5b;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 700px at 15% -10%, #223243 0%, transparent 60%),
+      radial-gradient(1000px 600px at 100% 0%, #1c2b38 0%, transparent 55%),
+      var(--ink);
+    color:var(--text-light);
+    font-family:'Tajawal', sans-serif;
+    min-height:100vh;
+    padding:32px 16px 80px;
+  }
+  .wrap{max-width:760px;margin:0 auto;}
+
+  .top{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:36px;position:relative;}
+  .emblem{width:92px;height:92px;margin-bottom:14px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35));}
+  h1{font-family:'Markazi Text', serif; font-weight:700; font-size:2.6rem; margin:0; letter-spacing:.5px; color:var(--paper);}
+  .subtitle{color:#a9bac6;font-size:.95rem;margin-top:6px;letter-spacing:.5px;}
+  .admin-link{
+    position:absolute; left:0; top:6px;
+    font-size:.8rem; color:#7b8fa0; text-decoration:none;
+    border-bottom:1px dashed #4a5c6a; padding-bottom:2px;
+    cursor:pointer; background:none; border-top:none; border-left:none; border-right:none;
+    font-family:'Tajawal',sans-serif;
+  }
+  .admin-link:hover{color:var(--gold);}
+
+  .card{
+    background:var(--paper); color:var(--text-dark); border-radius:6px;
+    padding:26px 26px 22px; margin-bottom:22px;
+    box-shadow:0 10px 30px rgba(0,0,0,.28), inset 0 0 0 1px rgba(0,0,0,.04);
+    position:relative;
+    background-image:repeating-linear-gradient(180deg, rgba(0,0,0,0.015) 0px, rgba(0,0,0,0.015) 1px, transparent 1px, transparent 32px);
+  }
+  .card::before{content:"";position:absolute; inset:8px; border:1px solid rgba(140,110,50,.35); border-radius:3px; pointer-events:none;}
+
+  .field-row{display:flex; gap:14px; flex-wrap:wrap;}
+  .field{flex:1; min-width:150px;}
+  label{display:block; font-size:.85rem; color:var(--gold-deep); font-weight:700; margin-bottom:6px;}
+  input[type=text], input[type=password], textarea{
+    width:100%; font-family:'Tajawal',sans-serif; font-size:1rem; padding:10px 12px;
+    border:1px solid #cfc4a4; border-radius:4px; background:#fffdf6; color:var(--text-dark);
+  }
+  textarea{resize:vertical; min-height:70px;}
+  input:focus, textarea:focus{outline:2px solid var(--gold); outline-offset:1px;}
+
+  .eyebrow{font-family:'Markazi Text',serif; font-size:.85rem; letter-spacing:2px; color:var(--gold-deep); text-transform:uppercase; margin-bottom:2px;}
+  .q-title{font-family:'Markazi Text',serif; font-weight:700; font-size:1.5rem; margin:4px 0 12px;}
+
+  .btn{display:inline-block; font-family:'Tajawal',sans-serif; font-weight:700; font-size:1rem; padding:12px 30px; border-radius:4px; border:none; cursor:pointer; transition:filter .15s ease, transform .1s ease;}
+  .btn:active{transform:translateY(1px);}
+  .btn-primary{background:var(--gold); color:#241a08;}
+  .btn-primary:hover{filter:brightness(1.08);}
+  .btn-ghost{background:transparent; color:var(--paper); border:1px solid var(--line); padding:10px 20px; font-size:.9rem;}
+  .btn-ghost:hover{border-color:var(--gold); color:var(--gold);}
+  .btn-danger{background:transparent; color:var(--stamp-red); border:1px solid var(--stamp-red); padding:6px 14px; font-size:.82rem;}
+  .btn-small{padding:8px 18px; font-size:.85rem;}
+
+  .center{text-align:center;}
+  .actions{margin-top:8px;}
+  .error{color:var(--stamp-red); font-size:.85rem; margin-top:8px;}
+  .hint{color:#8a8368; font-size:.82rem; margin-top:4px;}
+  .hidden{display:none !important;}
+
+  .stamp-mark{
+    width:120px;height:120px;margin:0 auto 18px; border:5px solid var(--stamp-red); border-radius:50%;
+    display:flex;align-items:center;justify-content:center; color:var(--stamp-red);
+    font-family:'Markazi Text',serif; font-weight:700; font-size:1.1rem; transform:rotate(-8deg);
+    opacity:0; animation:stampIn .45s ease forwards .1s;
+  }
+  @keyframes stampIn{0%{opacity:0; transform:rotate(-8deg) scale(1.6);} 70%{opacity:1;} 100%{opacity:1; transform:rotate(-8deg) scale(1);}}
+
+  .section-title{font-family:'Markazi Text',serif; font-size:1.4rem; font-weight:700; margin:0 0 14px; color:var(--text-dark); border-bottom:2px solid var(--gold); padding-bottom:6px; display:inline-block;}
+
+  /* admin: question block with replies */
+  .q-admin-block{border-bottom:1px solid #ded2ac; padding-bottom:16px; margin-bottom:16px;}
+  .q-admin-block:last-child{border-bottom:none; margin-bottom:0; padding-bottom:0;}
+  .q-admin-header{display:flex; justify-content:space-between; align-items:flex-start; gap:10px;}
+  .q-admin-text{font-weight:700; font-size:1.05rem; flex:1;}
+  .reply-row{
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+    background:#fffdf6; border:1px solid #e2d7b8; border-radius:4px;
+    padding:10px 12px; margin-top:8px;
+  }
+  .reply-info{flex:1;}
+  .reply-name{font-weight:700; font-size:.9rem; color:var(--gold-deep);}
+  .reply-text{font-size:.92rem; margin-top:2px; line-height:1.5;}
+  .rate-input{
+    width:56px; text-align:center; font-family:'Markazi Text',serif; font-weight:700; font-size:1.1rem;
+    border:1px solid #cfc4a4; border-radius:4px; padding:6px 4px; background:#fff;
+  }
+  .rank-badge{
+    font-family:'Markazi Text',serif; font-size:.85rem; color:#b8ab86; min-width:26px; text-align:center;
+  }
+  .muted{color:#8a8368;}
+  .no-reply{color:#8a8368; font-size:.88rem; margin-top:8px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <button class="admin-link" id="adminNavBtn">لوحة التحكم</button>
+    <svg class="emblem" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="46" fill="none" stroke="#c08a2e" stroke-width="2.5"/>
+      <circle cx="50" cy="50" r="38" fill="none" stroke="#c08a2e" stroke-width="1" stroke-dasharray="2 4"/>
+      <text x="50" y="58" text-anchor="middle" font-family="Markazi Text, serif" font-weight="700" font-size="30" fill="#f4eedd">؟</text>
+    </svg>
+    <h1>ديوان الأسئلة والردود</h1>
+    <div class="subtitle">اكتب اسمك وردّ على الأسئلة المطروحة</div>
+  </div>
+
+  <!-- ===================== VISITOR VIEW ===================== -->
+  <div id="visitorView">
+
+    <div class="card" id="nameCard">
+      <div class="eyebrow">بيانات المُجيب</div>
+      <div class="field-row">
+        <div class="field">
+          <label for="fname">الاسم الأول</label>
+          <input type="text" id="fname" placeholder="مثال: أحمد">
+        </div>
+        <div class="field">
+          <label for="lname">الاسم الأخير</label>
+          <input type="text" id="lname" placeholder="مثال: محمد">
+        </div>
+      </div>
+    </div>
+
+    <div id="questionsContainer"><div class="card center muted">جارِ تحميل الأسئلة...</div></div>
+
+    <div class="center actions">
+      <button class="btn btn-primary" id="submitBtn">إرسال الردود</button>
+      <div class="error hidden" id="formError"></div>
+    </div>
+
+  </div>
+
+  <!-- ===================== THANK YOU VIEW ===================== -->
+  <div id="thanksView" class="hidden">
+    <div class="card center">
+      <div class="stamp-mark">مُستلَم</div>
+      <div class="q-title">تم تسجيل ردودك بنجاح</div>
+      <div class="hint">شكرًا لمشاركتك، ردودك انضافت لسجل الديوان.</div>
+      <button class="btn btn-ghost btn-small" id="againBtn">إرسال ردود تانية</button>
+    </div>
+  </div>
+
+  <!-- ===================== ADMIN LOGIN VIEW ===================== -->
+  <div id="adminLoginView" class="hidden">
+    <div class="card">
+      <div class="eyebrow">دخول الأدمن</div>
+      <div class="q-title" style="font-size:1.2rem;">أدخل كلمة المرور</div>
+      <input type="password" id="adminPass" placeholder="كلمة المرور" style="margin-top:8px;">
+      <div class="error hidden" id="adminError">كلمة المرور غير صحيحة</div>
+      <div class="actions">
+        <button class="btn btn-primary btn-small" id="adminLoginBtn">دخول</button>
+        <button class="btn btn-ghost btn-small" id="backToVisitorBtn">رجوع</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== ADMIN DASHBOARD VIEW ===================== -->
+  <div id="adminDashView" class="hidden">
+
+    <div class="card">
+      <div class="section-title">إضافة سؤال جديد</div>
+      <label for="newQText">نص السؤال</label>
+      <textarea id="newQText" placeholder="مثال: ايه اقتراحك لتحسين بيئة العمل؟"></textarea>
+      <div class="actions"><button class="btn btn-primary btn-small" id="addQBtn">إضافة السؤال</button></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">الأسئلة والردود</div>
+      <div id="adminQList"><div class="muted">لا توجد أسئلة بعد.</div></div>
+    </div>
+
+    <div class="center actions">
+      <button class="btn btn-ghost btn-small" id="logoutBtn">تسجيل الخروج والرجوع للموقع</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const ADMIN_PASSWORD = "c24122003+"; // غيّرها هنا لأي كلمة مرور تانية تفضّلها
+const STORAGE_KEY = "qa-review-app-data";
+
+let state = { questions: [], replies: [] };
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function escapeHtml(str){ const div = document.createElement('div'); div.textContent = str; return div.innerHTML; }
+
+async function loadData(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, true);
+    if(res && res.value){
+      state = JSON.parse(res.value);
+    } else {
+      state = {
+        questions: [
+          {id: uid(), text:"ايه اقتراحك لتحسين بيئة العمل؟"}
+        ],
+        replies: []
+      };
+      await saveData();
+    }
+  } catch(e){
+    console.error("تعذر تحميل البيانات", e);
+    state = { questions: [], replies: [] };
+  }
+}
+
+async function saveData(){
+  try{
+    await window.storage.set(STORAGE_KEY, JSON.stringify(state), true);
+  } catch(e){
+    console.error("تعذر حفظ البيانات", e);
+  }
+}
+
+/* ---------- visitor rendering ---------- */
+function renderVisitorQuestions(){
+  const container = document.getElementById('questionsContainer');
+  if(state.questions.length === 0){
+    container.innerHTML = '<div class="card center muted">لا توجد أسئلة حاليًا.</div>';
+    return;
+  }
+  container.innerHTML = state.questions.map(q => `
+    <div class="card">
+      <div class="eyebrow">سؤال</div>
+      <div class="q-title">${escapeHtml(q.text)}</div>
+      <label for="reply-${q.id}">ردّك</label>
+      <textarea id="reply-${q.id}" data-qid="${q.id}" placeholder="اكتب ردك هنا..."></textarea>
+    </div>
+  `).join('');
+}
+
+document.getElementById('submitBtn').addEventListener('click', async () => {
+  const fname = document.getElementById('fname').value.trim();
+  const lname = document.getElementById('lname').value.trim();
+  const errorEl = document.getElementById('formError');
+  errorEl.classList.add('hidden');
+
+  if(!fname || !lname){
+    errorEl.textContent = "من فضلك اكتب الاسم الأول والأخير.";
+    errorEl.classList.remove('hidden');
+    return;
+  }
+  if(state.questions.length === 0){
+    errorEl.textContent = "لا توجد أسئلة للرد عليها حاليًا.";
+    errorEl.classList.remove('hidden');
+    return;
+  }
+
+  const textareas = document.querySelectorAll('#questionsContainer textarea[data-qid]');
+  const answers = [];
+  let hasEmpty = false;
+  textareas.forEach(ta => {
+    const val = ta.value.trim();
+    if(!val) hasEmpty = true;
+    answers.push({qid: ta.dataset.qid, text: val});
+  });
+
+  if(hasEmpty){
+    errorEl.textContent = "من فضلك ردّ على كل الأسئلة قبل الإرسال.";
+    errorEl.classList.remove('hidden');
+    return;
+  }
+
+  const fullName = fname + " " + lname;
+  answers.forEach(a => {
+    const q = state.questions.find(q => q.id === a.qid);
+    state.replies.push({
+      id: uid(),
+      name: fullName,
+      qid: a.qid,
+      qText: q ? q.text : "",
+      text: a.text,
+      rating: null,
+      ts: Date.now()
+    });
+  });
+  await saveData();
+
+  document.getElementById('visitorView').classList.add('hidden');
+  document.getElementById('thanksView').classList.remove('hidden');
+});
+
+document.getElementById('againBtn').addEventListener('click', () => {
+  document.getElementById('fname').value = '';
+  document.getElementById('lname').value = '';
+  renderVisitorQuestions();
+  document.getElementById('thanksView').classList.add('hidden');
+  document.getElementById('visitorView').classList.remove('hidden');
+});
+
+/* ---------- admin navigation ---------- */
+function showView(id){
+  ['visitorView','thanksView','adminLoginView','adminDashView'].forEach(v => {
+    document.getElementById(v).classList.toggle('hidden', v !== id);
+  });
+}
+
+document.getElementById('adminNavBtn').addEventListener('click', () => showView('adminLoginView'));
+document.getElementById('backToVisitorBtn').addEventListener('click', () => showView('visitorView'));
+document.getElementById('adminLoginBtn').addEventListener('click', () => {
+  const pass = document.getElementById('adminPass').value;
+  if(pass === ADMIN_PASSWORD){
+    document.getElementById('adminError').classList.add('hidden');
+    document.getElementById('adminPass').value = '';
+    renderAdminDashboard();
+    showView('adminDashView');
+  } else {
+    document.getElementById('adminError').classList.remove('hidden');
+  }
+});
+document.getElementById('logoutBtn').addEventListener('click', () => showView('visitorView'));
+
+/* ---------- admin dashboard rendering ---------- */
+function renderAdminDashboard(){
+  const listEl = document.getElementById('adminQList');
+  if(state.questions.length === 0){
+    listEl.innerHTML = '<div class="muted">لا توجد أسئلة بعد.</div>';
+    return;
+  }
+
+  listEl.innerHTML = state.questions.map(q => {
+    const replies = state.replies
+      .filter(r => r.qid === q.id)
+      .sort((a,b) => (b.rating ?? -1) - (a.rating ?? -1));
+
+    const repliesHtml = replies.length ? replies.map((r, i) => `
+      <div class="reply-row">
+        <div class="rank-badge">#${i+1}</div>
+        <div class="reply-info">
+          <div class="reply-name">${escapeHtml(r.name)}</div>
+          <div class="reply-text">${escapeHtml(r.text)}</div>
+        </div>
+        <input type="number" min="1" max="10" class="rate-input" data-reply="${r.id}"
+               value="${r.rating ?? ''}" placeholder="1-10">
+      </div>
+    `).join('') : '<div class="no-reply">لسه مفيش ردود على السؤال ده.</div>';
+
+    return `
+      <div class="q-admin-block">
+        <div class="q-admin-header">
+          <div class="q-admin-text">${escapeHtml(q.text)}</div>
+          <button class="btn btn-danger" data-delq="${q.id}">حذف السؤال</button>
+        </div>
+        ${repliesHtml}
+      </div>
+    `;
+  }).join('');
+
+  listEl.querySelectorAll('[data-delq]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      if(!confirm('هل أنت متأكد من حذف هذا السؤال؟ سيتم حذف كل الردود عليه أيضًا.')) return;
+      const id = btn.dataset.delq;
+      state.questions = state.questions.filter(q => q.id !== id);
+      state.replies = state.replies.filter(r => r.qid !== id);
+      await saveData();
+      renderAdminDashboard();
+    });
+  });
+
+  listEl.querySelectorAll('.rate-input').forEach(input => {
+    input.addEventListener('change', async () => {
+      let val = parseInt(input.value, 10);
+      if(isNaN(val)){
+        val = null;
+      } else {
+        val = Math.max(1, Math.min(10, val));
+      }
+      const reply = state.replies.find(r => r.id === input.dataset.reply);
+      if(reply){
+        reply.rating = val;
+        await saveData();
+        renderAdminDashboard();
+      }
+    });
+  });
+}
+
+document.getElementById('addQBtn').addEventListener('click', async () => {
+  const text = document.getElementById('newQText').value.trim();
+  if(!text) return;
+  state.questions.push({id: uid(), text});
+  await saveData();
+  document.getElementById('newQText').value = '';
+  renderAdminDashboard();
+});
+
+/* ---------- init ---------- */
+(async function init(){
+  await loadData();
+  renderVisitorQuestions();
+})();
+</script>
+</body>
+</html>
